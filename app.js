@@ -410,14 +410,17 @@ function showDeep(box,on){
  btn.textContent=on?'收起讲义':btn.dataset.label;
 }
 function guideMode(key){
- bd.classList.toggle('guided',key!=='0');
- bd.classList.toggle('book',key==='2');
  bd.classList.toggle('examonly',key==='1');
  for(const b of $$('[data-guide]'))b.setAttribute('aria-pressed',b.dataset.guide===key);
  save('read-mode3',key)
 }
-guideMode(['0','1','2'].includes(read('read-mode3'))?read('read-mode3'):'2');
+// Only exam-first stays collapsed. Both previous reading modes now show all notes.
+guideMode(read('read-mode3')==='1'?'1':'0');
 $$('[data-guide]').forEach(btn=>btn.onclick=()=>{
+ if(btn.getAttribute('aria-pressed')==='true'){
+  if(mobile.matches)drawer(false);
+  return
+ }
  const section=by(active);
  const tag=section?.getBoundingClientRect();
  const anchor=section&&tag.top<0&&tag.bottom>90;
@@ -483,7 +486,7 @@ for(const line of $$('.keyline')){
  compute();setup()
 })();
 
-const emNames={"S":"必须掌握","A+":"重点练习","A":"会解释","B":"看懂例子","C":"了解即可","X":"细节选读"},emOrder=Object.keys(emNames);
+const emNames={"P0":"必须掌握","P1":"重点练习","P2":"会解释","P3":"看懂例子","P4":"了解即可","P5":"细节选读"},emOrder=Object.keys(emNames);
 const emBadge=g=>'<span class="em-badge" data-rank="'+g+'"><i>'+g+'</i>'+emNames[g]+'</span>';
 const training=(()=>{
  const bank=revisionQuestions, chapters=["账本与课程约定","稳定币与价格锚定","代币化、CBDC 与监管","智能合约、Gas 与比特币","共识与隐私","钱包与 Solidity","实验工具与 Shell","稳定币金库","国债代币化","闭卷自测","考前串讲"],sources={"1-48":["香港金管局 · 2026 年 4 月 10 日发牌说明","https://www.hkma.gov.hk/eng/news-and-media/insight/2026/04/20260410/"],"1-30":["香港金管局 · 稳定币发行人制度","https://www.hkma.gov.hk/eng/key-functions/international-financial-centre/stablecoin-issuers/"],"1-40":["中国证监会 · 关于进一步防范和处置虚拟货币等相关风险的通知","https://www.csrc.gov.cn/csrc/c100028/c7614318/content.shtml"],"1-41":["中国证监会 · 关于进一步防范和处置虚拟货币等相关风险的通知","https://www.csrc.gov.cn/csrc/c100028/c7614318/content.shtml"]};
@@ -540,22 +543,24 @@ const training=(()=>{
   ['roman','I / II / III 组合题','遮住选项，先判断每句话，再看题干要求找正确还是错误陈述。',/\bIII\./]
  ];
  const emQuestions=Object.fromEntries(bank.map(q=>[q.id,q.rank]));
- const emGroups={focus:['S','A+'],explain:['A'],support:['B'],skim:['C']};
- const emLabels={focus:'先练 · S 和 A+',explain:'会解释 · A',support:'看懂例子 · B',skim:'了解即可 · C'};
+ const emGroups={focus:['P0','P1'],explain:['P2'],support:['P3'],skim:['P4']};
+ const emLabels={focus:'先练 · P0 和 P1',explain:'P2 · 会解释',support:'P3 · 看懂例子',skim:'P4 · 了解即可'};
+ // Refresh old session titles without resetting saved answers or the error log.
+ for(const st of Object.values(runs))if(Object.hasOwn(emLabels,st.scope))st.name=emLabels[st.scope];
  const emIn=(id,key)=>emGroups[key]?.includes(emQuestions[id][0]);
  const emScope=key=>bank.filter(q=>emIn(q.id,key)).sort((a,b)=>emOrder.indexOf(emQuestions[a.id][0])-emOrder.indexOf(emQuestions[b.id][0])).map(q=>q.id);
  function emFilters(){
-  return '<div class="em-quiet">按复习优先级练题　·　等级按题意匹配，代表练习方向。向量填表、读代码和实验复述还要做上面的「课堂重点」前 3 项。</div><div class="em-filters">'+
+  return '<div class="em-quiet">按优先级练题，先做 P0 和 P1。向量填表、读代码和实验复述还要练「课堂重点」的前 3 项。</div><div class="em-filters">'+
    Object.entries(emGroups).map(([key,grades])=>{
     const n=emScope(key).length, st=runs[mode+'-'+key];
     return '<button type="button" data-do="start" data-key="'+key+'">'+grades.map(g=>emBadge(g)).join('')+'<small>'+(st&&!st.done?'继续 '+finished(st)+' / '+n:n+' 题')+' →</small></button>';
    }).join('')+'</div>'
  }
- const emHow={S:'练老师明确会考的能力','A+':'对应期末提示的主题',A:'课堂强调或关联应用',B:'帮助理解的配套练习',C:'背景知识，先认得即可'};
+ const emHow={P0:'练老师明确会考的能力',P1:'对应期末提示的主题',P2:'课堂强调或关联应用',P3:'帮助理解的配套练习',P4:'背景知识，先认得即可'};
  function emQuestion(q,after){
    const [g,p,task,note]=emQuestions[q.id];
    if(!after)return '<div class="em-bar">'+emBadge(g)+'<span>'+emHow[g]+'</span></div>';
-   const context=note||({S:'老师明确说要理解语句。这里用本题练这项能力。','A+':'课堂有相关出题提示，练习时再换一个条件。',A:'这题练课堂概念的应用。试着给出理由或反例。',B:'配套练习，优先看懂思路。',C:'作为课程背景复习即可。'})[g];
+   const context=note||({P0:'老师明确说要理解语句。这里用本题练这项能力。',P1:'课堂有相关出题提示，练习时再换一个条件。',P2:'这题练课堂概念的应用。试着给出理由或反例。',P3:'配套练习，优先看懂思路。',P4:'作为课程背景复习即可。'})[g];
    return '<div class="em-review">'+emBadge(g)+'<span>'+esc(task)+'</span><small>'+esc(context)+'</small>'+pdfLink(p).replace('class="ev-pdf"','class="em-source ev-pdf"').replace('课堂摘要 · 第','相关摘要 · 第')+'</div>';
  }
  const additions=bank.filter(q=>q.added).map(q=>q.id);
@@ -658,7 +663,7 @@ const training=(()=>{
  const pdfLink=page=>`<a class="ev-pdf" href="materials/focus.html#page-${page}" target="_blank" rel="noopener">课堂摘要 · 第 ${page} 页 ↗</a>`;
  const mapName=key=>evidence.names[key]||'图解';
  const refButtons=(sid,graph,name)=>`<div class="ev-links">${btn('review','知识点 · '+sect(sid)+' '+esc(name),'ev-ref','data-key="'+sid+'"')}${btn('review','图解 · '+esc(mapName(graph))+' ↗','ev-ref fig','data-key="'+graph+'"')}</div>`;
- const rankLabel=i=>emBadge(i<3?'S':i<15?'A+':'A');
+ const rankLabel=i=>emBadge(i<3?'P0':i<15?'P1':'P2');
  const statements={
  '1-51':['成立＊','不成立','成立'],'1-52':['不成立','不成立＊','不成立'],'1-53':['分定义＊','不成立','不成立'],
  '1-54':['不成立','不成立','不成立'],'1-55':['不成立','不成立','不成立'],'1-58':['不成立','不成立','不成立']
@@ -726,10 +731,10 @@ const training=(()=>{
   <h1>20 项闭卷练习</h1>
   <p class="qt-note">先自己写，再对答案，最后用一句英语讲清原因。练习按课堂整理稿第 21–22 页编排，题目为自编变式，独立记录掌握情况。</p>
   <div class="ev-progress"><span>能独立复述　${count} / 20</span>${pdfLink(21)}</div>
-  ${group(0,3,'S　必须掌握 · 三项明确考查的能力')}
-  ${group(3,15,'A+　重点练习 · 有考试提示')}
-  ${group(15,20,'A　会解释 · 课堂强调')}
-  <div class="qt-source"><b>怎样理解这些标记</b><p>等级沿用整理者的归纳。S 指有直接课堂依据的能力范围，几项可能出现在同一道题里。A+、A 的证据有强弱之分。未取得官方试题和评分细则。</p>
+  ${group(0,3,'P0　必须掌握 · 三项明确考查的能力')}
+  ${group(3,15,'P1　重点练习 · 有考试提示')}
+  ${group(15,20,'P2　会解释 · 课堂强调')}
+  <div class="qt-source"><b>怎样理解这些标记</b><p>P0 是课堂明确强调的能力，几项能力可能出现在同一道题里。P1 要重点练习，P2 要能讲出原因。优先级仅供复习参考，未取得官方试题和评分细则。</p>
   <p>先练读程序和解释操作，不用照写整段程序，也不用写正式不可能性证明。仍要能解释短片段、手算步骤和六人反例。助记词先练 Q1、Q2，理解 Q5，Q3、Q4 的深入派生留到最后。${pdfLink(24)}</p>
   <p>整理稿引用的是另一套编号，个别题号与这里不一致。本页按题干和概念对应。页码对应录音整理稿，点击可查阅本站的课堂重点摘要。未独立核验原始录音。</p></div>
   </div></div>`)
@@ -2133,7 +2138,7 @@ add({sid:'s7-5',id:'pause',name:'赎回为何回滚',title:'金库明明有 100�
   else if(n===10)by('mindmap').insertAdjacentHTML('afterend',content);
  }
  const tBtn=(key,label,cls='',options='')=>`<button type="button" class="t-btn ${cls}" data-turn="${key}" ${options}>${label}</button>`;
- const emTutor={"pay":"B","hash":"B","gas":"A+","allow":"A","arb":"B","rebase":"A","spiral":"A","tea":"A+","rent":"B","carbon":"B","ratio":"A+","bridge":"A","utxo":"A","age":"A","storage":"S","foundry":"A+","audit":"A","bits":"A+","keytree":"A","caller":"S","trace":"S","loop":"S","digits":"A","holdings":"A","admit":"B","english":"B","invar":"B","kind":"A","pause":"A"};
+ const emTutor={"pay":"P3","hash":"P3","gas":"P1","allow":"P2","arb":"P3","rebase":"P2","spiral":"P2","tea":"P1","rent":"P3","carbon":"P3","ratio":"P1","bridge":"P2","utxo":"P2","age":"P2","storage":"P0","foundry":"P1","audit":"P2","bits":"P1","keytree":"P2","caller":"P0","trace":"P0","loop":"P0","digits":"P2","holdings":"P2","admit":"P3","english":"P3","invar":"P3","kind":"P2","pause":"P2"};
  function install(ex){
   const {sid,id,title,name,intro,labels,options=[],quiz}=ex, num=labels.length;
   const s=by(sid);
@@ -2246,7 +2251,7 @@ add({sid:'s7-5',id:'pause',name:'赎回为何回滚',title:'金库明明有 100�
  lessons.forEach(install);
 
  const quizMaps=revisionFigures;
- const emMap={"aim":"A","size":"A+","scam":"A","course":"C","bank":"A+","law":"A","legal":"A+","dlt":"B","sign":"B","privacy":"A","hashprob":"B","fork":"A","fee":"B","halving":"A","eoa":"B","price":"A","eip":"A+","token":"A","pow":"A","mixed":"A","env":"B","shell":"A","path":"S","make":"A","tools":"A+","cloud":"A+","keys":"B","basefee":"A","trial":"B","title":"A","cross":"A+","auto":"B","addr":"B","limit":"A","assess":"C","carboncost":"B","lsfiles":"B","runanvil":"A","onlyerc":"A","perm444":"A"};
+ const emMap={"aim":"P2","size":"P1","scam":"P2","course":"P4","bank":"P1","law":"P2","legal":"P1","dlt":"P3","sign":"P3","privacy":"P2","hashprob":"P3","fork":"P2","fee":"P3","halving":"P2","eoa":"P3","price":"P2","eip":"P1","token":"P2","pow":"P2","mixed":"P2","env":"P3","shell":"P2","path":"P0","make":"P2","tools":"P1","cloud":"P1","keys":"P3","basefee":"P2","trial":"P3","title":"P2","cross":"P1","auto":"P3","addr":"P3","limit":"P2","assess":"P4","carboncost":"P3","lsfiles":"P3","runanvil":"P2","onlyerc":"P2","perm444":"P2"};
  const moreMaps=[];
  for (const [k,secid,title,...rest] of quizMaps){
   const host=by(secid).querySelector('.tutorial'),marker=host.querySelector('.keyline')||host.querySelector('.woptional')||host.querySelector('.learnActions');
@@ -2265,7 +2270,7 @@ add({sid:'s7-5',id:'pause',name:'赎回为何回滚',title:'金库明明有 100�
  const mapWrap=$('.t-statics',links);
  mapWrap.insertAdjacentHTML('beforeend',`<div class="t-group"><div class="t-gname">模拟做题 · 知识图解</div><div>${moreMaps.map(direct).join('')}</div></div>`);
  const edgeNote=document.createElement('details');edgeNote.className='ev-figure';edgeNote.id='rebase-edge';
- edgeNote.innerHTML='<summary>A · 会解释　正好偏离 5% 时要调整吗？</summary><p>目标 1，市价 0.95。偏离是 |0.95 − 1| ÷ 1 = 5%。先看题目写的符号，再决定要不要计算。</p><div class="t-picture">'+chips(['严格大于 5%','大于或等于 5%'],['不触发，仍有 100 枚','触发后再代公式'],0)+'</div><p>若触发且题目指定用课件第 18 页印出的式子，100 × 1 ÷ 0.95 ≈ 105.26 枚。这个结果与低价收缩的直觉方向相反。题目没有写清时，分别交代触发条件和所用公式。上面的跟练直接给定调整幅度。</p>';
+ edgeNote.innerHTML='<summary>P2 · 会解释　正好偏离 5% 时要调整吗？</summary><p>目标 1，市价 0.95。偏离是 |0.95 − 1| ÷ 1 = 5%。先看题目写的符号，再决定要不要计算。</p><div class="t-picture">'+chips(['严格大于 5%','大于或等于 5%'],['不触发，仍有 100 枚','触发后再代公式'],0)+'</div><p>若触发且题目指定用课件第 18 页印出的式子，100 × 1 ÷ 0.95 ≈ 105.26 枚。这个结果与低价收缩的直觉方向相反。题目没有写清时，分别交代触发条件和所用公式。上面的跟练直接给定调整幅度。</p>';
  by('t-rebase').after(edgeNote);
 
 

@@ -8,6 +8,20 @@ const focus = read('materials/focus.html')
 const questions = JSON.parse(read('questions.js').split('const revisionQuestions = ')[1].trim().slice(0,-1))
 const topics = read('topics.js')
 const app = read('app.js')
+const css = read('styles.css')
+const priorities = ['P0','P1','P2','P3','P4','P5']
+const modes = [...home.matchAll(/data-guide="(\d)" aria-pressed="(true|false)">([^<]+)</g)]
+const pair = [['0','true','完整阅读'],['1','false','考点优先']]
+assert.deepEqual(modes.map(m=>m.slice(1)), [...pair,...pair])
+const legend = home.match(/class="em-legend">(.+?)<\/div>/)[1]
+assert.deepEqual([...legend.matchAll(/data-rank="([^"]+)"/g)].map(m=>m[1]),priorities)
+for (const code of priorities) {
+  assert(css.includes('data-rank="'+code+'"'),code)
+  assert(focus.includes(code),code)
+}
+for (const [,code] of home.matchAll(/data-(?:rank|code)="([^"]+)"/g)) assert(priorities.includes(code),code)
+for (const [,code,label] of home.matchAll(/data-rank="([^"]+)"[^>]*>(?:\d+ )?<i>([^<]+)<\/i>/g)) assert.equal(label,code)
+assert.doesNotMatch(home+app+focus+topics,/跟着学|完整讲义|A\+ (?:级|· 重点练习)|S 级/)
 for (const src of [app,topics,read('questions.js')]) new Script(src)
 const keys = [
   'CBDCAAADCABABBBBBABBAADABBADADBBBBABAABBBBBBBAABABCEBABBACC',

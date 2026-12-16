@@ -471,8 +471,8 @@ article pre{white-space:pre-wrap;word-break:break-word}
 .modeRead button[aria-pressed=true]{background:white;color:#235ddc;box-shadow:0 1px 4px #233b601a;font-weight:600}
 #navpanel .modeRead{margin:1px 14px 12px}
 #navpanel .modeRead button{padding-inline:3px;font-size:clamp(11px,calc(var(--nav) * .055),13px)}
-.guided .high-priority span{color:#245fdd;position:relative;font-weight:570}
-.guided .high-priority span:before{content:'';position:absolute;top:calc(50% - 2px);left:-9px;width:5px;height:5px;border-radius:50%;background:#407bff}
+.examonly .high-priority span{color:#245fdd;position:relative;font-weight:570}
+.examonly .high-priority span:before{content:'';position:absolute;top:calc(50% - 2px);left:-9px;width:5px;height:5px;border-radius:50%;background:#407bff}
 .intro-aid,.chplan{padding:19px 22px;background:#f4f8ff;border-radius:10px;border:1px solid #e2ecff;margin:20px 0 30px}
 .chplan{margin:17px 0 0}
 .aid-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -493,10 +493,10 @@ article pre{white-space:pre-wrap;word-break:break-word}
 .pathstat a{display:inline-block;background:#fff;color:#2558be;border-radius:6px;font-size:.9em;border:1px solid #dce6fa;padding:3px 10px;line-height:1.65}
 .pathstat a:hover{border-color:#6592fa}
 .pathstat small{color:#63799f;padding-left:3px;font-size:.9em;white-space:nowrap}
-.guided .longread:not(.unfolded),body:not(.guided) .unroll{display:none}
+.examonly .longread:not(.unfolded),body:not(.examonly) .unroll{display:none}
 .tutorial{margin:14px 0 16px}
-.guided .topic:has(.tutorial){border-bottom:1px solid #ebedf1;padding-bottom:6px;margin-top:26px}
-.guided .topic:has(.tutorial.extra):not(:has(.unfolded)) h3{font-size:1.08em;color:#566379;font-weight:550}
+.examonly .topic:has(.tutorial){border-bottom:1px solid #ebedf1;padding-bottom:6px;margin-top:26px}
+.examonly .topic:has(.tutorial.extra):not(:has(.unfolded)) h3{font-size:1.08em;color:#566379;font-weight:550}
 .priorityRow{flex-wrap:nowrap;align-items:baseline;gap:10px;line-height:1.65}
 .priorityRow>span{color:#2057c6;background:#e7f0ff;border-radius:5px;flex:none;font-size:.82em;font-weight:630;padding:2px 8px}
 .priorityRow strong{color:#1f4eac;font-size:1.045em}
@@ -512,7 +512,7 @@ article pre{white-space:pre-wrap;word-break:break-word}
 .word:hover{background:#e5edff}
 .word b{font-weight:590;color:#234983}.word span{color:#435779}
 .word[aria-pressed=true] span{color:transparent;background:#d5dfef;border-radius:4px;user-select:none}
-.coverWords,.unroll,.skipnext{font-size:.86em;line-height:1.7;font-weight:480;padding:4px 5px;color:#2961ce}
+.coverWords,.unroll{font-size:.86em;line-height:1.7;font-weight:480;padding:4px 5px;color:#2961ce}
 .unroll{margin-left:auto;color:#596b84}
 .mixup,.quizsample,.refrow{font-size:.93em;line-height:1.8}
 .mixup{margin:9px 0}.mixup>b{color:#ac5c08;font-size:.95em;margin-right:.48em}
@@ -529,7 +529,7 @@ article pre{white-space:pre-wrap;word-break:break-word}
 @media(max-width:760px){.intro-aid,.chplan{padding:15px}.fast{display:none}#openQuiz{padding-inline:11px}#openQuiz svg{display:none}.priorityRow{gap:7px}.learnActions{gap:7px}.origins{order:5;flex-basis:100%}.keyline{align-items:center}.words{order:4;flex-basis:100%}.coverWords{margin-left:auto}.distribution summary span{width:100%;margin-left:18px}.aid-head .qp-btn{padding-inline:10px;font-size:13px}.word{padding:3px 7px}.intro-aid p,.chplan p{line-height:1.75}.starter .qp-btn{font-size:13px;padding:6px 10px}}
 @media(max-width:415px){#openQuiz{font-size:12px;padding:4px 8px;min-height:30px}.brand{font-size:13px}.brand svg{display:none}}
 @media(max-width:340px){.brand{font-size:11px}#openQuiz{padding:4px 6px;font-size:11px}#find,#aa,#figs{width:26px}.topbar{padding:0 7px}.starter .qp-btn{padding-inline:7px}}
-@media print{.guided .longread:not(.unfolded){display:block}.modeRead,.learnActions,.starter,.coverWords,.qp-btn,.distribution{display:none!important}.word[aria-pressed=true] span{color:inherit;background:none}.tutorial{break-inside:avoid}}
+@media print{.examonly .longread:not(.unfolded){display:block}.modeRead,.learnActions,.starter,.coverWords,.qp-btn,.distribution{display:none!important}.word[aria-pressed=true] span{color:inherit;background:none}.tutorial{break-inside:avoid}}
 
 
 /* 独立答题页 */
@@ -686,14 +686,14 @@ article pre{white-space:pre-wrap;word-break:break-word}
 #navpanel{container-type:inline-size;container-name:navpane}
 #navpanel .modeRead button{font-size:clamp(11px,5.3cqw,13px);padding:4px 2px}
 @container navpane (max-width:174px){#navpanel .modeRead{margin-inline:4px;font-size:10.8px}#navpanel .modeRead button{padding:4px 0;font-size:10.8px}}
-body:not(.book) .viewguide,body:not(.examonly) .viewcore,.examonly .notcore,.guided .viewall,.book .skipnext,.examonly section:not(:has(.unfolded)) .woptional{display:none}
+body:not(.examonly) .viewcore,.examonly .viewall,.examonly section:not(:has(.unfolded)) .woptional{display:none}
 .extra .priorityRow i{font-style:normal}
 .extra .woptional{width:100%}.woptional>p:first-child{margin-top:6px}
-.book .topic:has(.tutorial.extra):not(:has(.unfolded)) h3{font-size:1.25em;font-weight:650;color:var(--ink)}
-.book .extra{display:block;margin-top:12px}
-.book .extra .priorityRow strong{font-weight:610;color:#395474;font-size:1em}
-.book .woptional .words button{background:#f3f6fa}
-.book .chplan,.chplan{background:#fff;border:0;padding:0;margin:16px 0}
+body:not(.examonly) .topic:has(.tutorial.extra):not(:has(.unfolded)) h3{font-size:1.25em;font-weight:650;color:var(--ink)}
+body:not(.examonly) .extra{display:block;margin-top:12px}
+body:not(.examonly) .extra .priorityRow strong{font-weight:610;color:#395474;font-size:1em}
+body:not(.examonly) .woptional .words button{background:#f3f6fa}
+.chplan{background:#fff;border:0;padding:0;margin:16px 0}
 .chplan .pathstat{margin-top:6px}
 .chplan .aid-head b{color:#627189;font-size:.93em;font-weight:510}
 .chplan .qp-btn{font-size:.88em;min-height:30px;padding:4px 10px}
@@ -1312,12 +1312,12 @@ details.tutor{--t-ink:#20385d;--t-border:#dae4f3;--t-paper:#f5f8fd;--t-blue:#245
 
 
 
-/* 课堂整理的等级与复习动作 */
-[data-rank="S"]{--tone:#ae2b38;--tint:#fff0ef;--rule:#e87c76}
-[data-rank="A+"]{--tone:#984700;--tint:#fff2db;--rule:#eca745}
-[data-rank="A"]{--tone:#1854aa;--tint:#eaf2ff;--rule:#7aa4eb}
-[data-rank="B"]{--tone:#197060;--tint:#e7f6f0;--rule:#82bcae}
-[data-rank="C"],[data-rank="X"]{--tone:#556174;--tint:#edf0f4;--rule:#bbc4d1}
+/* 复习优先级与学习目标 */
+[data-rank="P0"]{--tone:#ae2b38;--tint:#fff0ef;--rule:#e87c76}
+[data-rank="P1"]{--tone:#984700;--tint:#fff2db;--rule:#eca745}
+[data-rank="P2"]{--tone:#1854aa;--tint:#eaf2ff;--rule:#7aa4eb}
+[data-rank="P3"]{--tone:#197060;--tint:#e7f6f0;--rule:#82bcae}
+[data-rank="P4"],[data-rank="P5"]{--tone:#556174;--tint:#edf0f4;--rule:#bbc4d1}
 .em-badge{display:inline-flex;align-items:center;gap:.36em;font-size:.87em;font-weight:600;line-height:1.65;padding:.08em .54em;border-radius:5px;background:var(--tint);color:var(--tone);vertical-align:middle;white-space:nowrap;max-width:100%}
 .em-badge i,.em-mini{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tone)}
 .em-mini{background:var(--tint);font-size:.86em;border-radius:4px;padding:.07em .35em;line-height:1.4;white-space:nowrap}
@@ -1325,6 +1325,12 @@ details.tutor{--t-ink:#20385d;--t-border:#dae4f3;--t-paper:#f5f8fd;--t-blue:#245
 .em-key strong,.em-plan strong{color:#192f50;font-weight:640}
 .em-legend,.em-jump,.em-planlinks,.em-notehead,.em-head,.em-review,.em-bar,.em-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .em-legend{gap:6px;margin-top:.55em}
+@media(max-width:540px){
+ .intro-aid .modeRead{width:100%}
+ .intro-aid .modeRead button{min-height:34px}
+ .em-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:start}
+ .em-legend .em-badge{font-size:min(.94em,4vw)}
+}
 .em-route{margin-top:.42em;color:#43516a}
 .em-route a{font-weight:560}
 .em-key summary{font-size:.918em;color:#365e9d;padding:4px 0 0;cursor:pointer}
