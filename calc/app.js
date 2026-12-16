@@ -2,6 +2,7 @@
 ;(()=>{
 const $=(selector,root=document)=>root.querySelector(selector)
 const main=$('#content')
+const reference=$('#reference')
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const display=x=>escape(typeof x==='number'?fmt(x):x)
 const rankNames=['必须掌握','重点练习','会解释','看懂例子']
@@ -35,6 +36,16 @@ try{const data=JSON.parse(localStorage.getItem(key));if(data?.items)store=data}c
 const track=t=>store.items[t.id]
 let topic,problem,state,search='',filter='all',chapterPos=0
 let customOpen=false,err='',wrong='',review=false
+let glossaryOpen=true
+const searchable=new Map()
+function matches(t,q){
+  if(!q)return true
+  if(!searchable.has(t)){
+    const terms=buildProblem(t).glossary.map(([name])=>name)
+    searchable.set(t,[t.section,t.title,t.en,t.brief,...t.formulas,...terms].join(' ').toLowerCase())
+  }
+  return searchable.get(t).includes(q)
+}
 const save=()=>{
   if(topic){store.last=topic.id;store.items[topic.id]=state}
   try{localStorage.setItem(key,JSON.stringify(store))}catch{persistent=false}
@@ -52,14 +63,14 @@ function hub(){
   main.innerHTML=`<div class="hub">
    <section class="intro">
     <div><h1>计算题专项</h1>
-    <p>先看图学会每一步，再换一组数字独立算。P0 最优先，建议从这里开始。</p>
+    <p>先认符号，再看每一步的数字从哪来、为什么这样算。学完换一组数自己练。</p>
     <a class="start" href="#${recent?.id||'byz'}">${recent?'继续学习 · '+escape(recent.title):'从四人向量填表开始'} ${icon('arrow',16)}</a></div>
     <div class="meter"><svg width="106" height="106" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#dce8ff" stroke-width="7"/><circle cx="50" cy="50" r="43" fill="none" stroke="#3b75f4" stroke-width="7" pathLength="100" stroke-dasharray="${100*solved/lessons.length} 100" transform="rotate(-90 50 50)"/></svg><div><b>${solved}</b> / ${lessons.length}<small>已掌握</small></div></div>
    </section>
    <div class="toolbar"><nav aria-label="按优先级筛选">${['all',...ranks,'retry'].map(k=>`<a href="#${k}" aria-current="${filter===k?'true':'false'}">${k==='all'?'全部':k==='retry'?'再练':k}</a>`).join('')}</nav>
-    <label class="search">${icon('glass',16)}<input id="find" type="search" placeholder="搜索题型或公式" aria-label="搜索题型或公式" value="${escape(search)}"></label></div>
+    <label class="search">${icon('glass',16)}<input id="find" type="search" placeholder="搜题型、符号或公式" aria-label="搜题型、符号或公式" value="${escape(search)}"></label></div>
    <div id="groups"></div>
-   <p class="sub endnote">在「自己练」里不看提示或解法、每步一次答对，即记为已掌握。${persistent?'进度仅保存在本浏览器。':'当前浏览器未能保存进度。'}</p>
+   <p class="sub endnote">在「自己练」里不查公式、不看提示或解法，每步一次答对，即记为已掌握。${persistent?'进度仅保存在本浏览器。':'当前浏览器未能保存进度。'}</p>
   </div>`
   list()
   $('#find').oninput=e=>{search=e.target.value;list()}
@@ -68,7 +79,7 @@ function list(){
  const q=search.trim().toLowerCase()
  $('#groups').innerHTML=ranks.map(r=>{
    if(!['all',r,'retry'].includes(filter))return ''
-   const arr=pickGroup(r).filter(t=>(filter!=='retry'||(track(t)?.done&&!track(t)?.mastered))&&[t.section,t.title,t.en,t.brief,...t.formulas].join(' ').toLowerCase().includes(q))
+   const arr=pickGroup(r).filter(t=>(filter!=='retry'||(track(t)?.done&&!track(t)?.mastered))&&matches(t,q))
    if(!arr.length)return ''
    return `<section class="catalog ${r}"><h2>${badge(r)} ${names(r)} <small>${arr.length} 类</small></h2><div class="tiles">${arr.map(t=>`<a href="#${t.id}" class="tile"><span class="tile-ico">${icon(pictures[t.id],21)}</span><span class="desc"><span class="name">${escape(t.title)} ${status(t)}</span><span class="sub">${escape(t.brief)}</span></span><span class="section">${t.section}</span></a>`).join('')}</div></section>`
  }).join('')||`<p class="empty">${filter==='retry'&&!q?'暂时没有需要重练的题型。完成一轮后，使用过提示或答错的题型会出现在这里。':'本组没有匹配的题型，试试搜“余额”或“Gas”。'} <button data-act="clear">查看全部</button></p>`
@@ -97,7 +108,15 @@ function visual(v){
 
 const button=(action,text,cls='',props='')=>`<button type="button" class="btn ${cls}" data-act="${action}" ${props}>${text}</button>`
 const numericAnswer=s=>display(s.answer)+(s.unit?' '+escape(s.unit):'')
-const solution=s=>`${visual(s.visual)}<div class="equation">${escape(s.math)}</div><p class="why">${escape(s.why)}</p>`
+function solution(s,linkEarlier=true){
+ const at=problem.steps.indexOf(s)
+ const origin=escape(problem.origins[at]).replace(/第\s*(\d+)\s*步/g,(label,n)=>
+   linkEarlier&&n>0&&n<=at?button('earlier',label,'cite',`data-index="${n-1}" aria-haspopup="dialog" aria-label="回看${label}的推导"`):label)
+ return `<div class="reasoning">
+    <div><strong>数字从哪来</strong><p class="origin">${origin}</p></div>
+    <div><strong>为什么这样算</strong><p class="why">${escape(s.why)}</p></div>
+   </div>${visual(s.visual)}<div class="equation">${escape(s.math)}</div>`
+}
 const summary=()=>`<div class="checklist"><strong>算完怎么检查</strong><p>${escape(problem.takeaway)}</p><strong>易错点</strong><p>${escape(topic.trap)}</p></div>`
 function init(t){
   topic=t
@@ -107,7 +126,7 @@ function init(t){
   state.values=problem.values
   state.at=Math.max(0,Math.min(state.at||0,problem.steps.length-1))
   if(!state.exercise)resetExercise()
-  customOpen=false;review=false;err=wrong=''
+  customOpen=false;review=false;glossaryOpen=true;err=wrong=''
   save()
 }
 function resetExercise(){
@@ -126,7 +145,7 @@ function navList(){
 function ribbon(){
   const x=state.exercise,learn=state.mode==='learn',at=learn?state.at:x.i
   const all=problem.steps.length
-  return `<div class="ribbon"><b>第 ${at+1} / ${all} 步</b><div class="rail">${problem.steps.map((s,i)=>learn?
+  return `<div class="ribbon"><div class="quick"><b>第 ${at+1} / ${all} 步</b>${button(learn?'lookup':'question',learn?'查符号与公式':'回看题干','consult','aria-haspopup="dialog"')}</div><div class="rail">${problem.steps.map((s,i)=>learn?
    `<button data-act="go" data-index="${i}" class="${i===at?'here':i<at?'past':''}" title="${escape(s.title)}" aria-label="第 ${i+1} 步，${escape(s.title)}" aria-current="${i===at?'step':'false'}">${i+1}</button>`:
    `<span class="${i===at?'here':x.log[i]?'past':''}">${i+1}</span>`).join('')}</div></div>`
 }
@@ -142,6 +161,41 @@ function params(){
 function formulas(){
  return `<div class="formulas">${topic.formulas.map(f=>`<div>${escape(f)}</div>`).join('')}</div>`
 }
+function glossary(){
+ return `<dl class="definitions">${problem.glossary.map(([name,meaning])=>
+   `<div><dt>${escape(name)}</dt><dd>${escape(meaning)}</dd></div>`).join('')}</dl>`
+}
+function rules(){
+ return `<div class="rules"><b>公式与规则</b>${formulas()}</div>`
+}
+function question(){
+ return `<p>${escape(problem.prompt)}</p>${problem.code?`<pre><code>${escape(problem.code)}</code></pre>`:''}`
+}
+function consult(action,index){
+ let title,body
+ if(action==='earlier'){
+   const last=state.mode==='try'?state.exercise.i:review?problem.steps.length:state.at
+   if(!Number.isInteger(index)||index<0||index>=last)return
+   const step=problem.steps[index]
+   title=`第 ${index+1} 步 · ${step.title}`
+   body=`<p class="ask">${escape(step.ask)}</p>${solution(step,false)}`
+ }else if(action==='lookup'&&state.mode==='learn'){
+   title='符号与公式'
+   body=glossary()+rules()
+ }else{
+   title='本题条件'
+   body=question()
+ }
+ $('#reference-title').textContent=title
+ $('#reference-body').innerHTML=body
+ reference.showModal()
+ reference.scrollTop=0
+}
+reference.addEventListener('close',()=>{$('#reference-body').replaceChildren()})
+reference.addEventListener('click',e=>{
+  const r=reference.getBoundingClientRect()
+  if(e.target===reference&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))reference.close()
+})
 function promptBlock(){
   const learn=state.mode==='learn'
   return `<section class="prompt" id="prompt">
@@ -149,8 +203,12 @@ function promptBlock(){
     ${button('params',icon('sliders',16)+'自己改数','flat','aria-controls="params" aria-expanded="'+customOpen+'"')}
     ${button('random',icon('refresh',16)+'换一组数','flat')}</div></div>
    ${params()}
-   <p>${escape(problem.prompt)}</p>${problem.code?`<pre><code>${escape(problem.code)}</code></pre>`:''}
-   ${learn?`<div class="rules"><b>公式与规则</b>${formulas()}</div>`:''}
+   ${question()}
+   ${learn?`<div class="approach"><strong>解题思路</strong>${escape(problem.intro)}</div>
+     <div class="prep">
+      <details id="primer" ${glossaryOpen?'open':''}><summary>符号与单位 <small>${problem.glossary.length} 项</small></summary>${glossary()}</details>
+      ${button('jump',review?'看完整解法 ↓':`去第 ${state.at+1} 步 ↓`,'flat')}
+     </div>${rules()}`:''}
   </section>`
 }
 function learnStep(){
@@ -174,10 +232,10 @@ function answerForm(s,x){
     ${control}
     <div id="message" role="status">${err?`<p class="notice error">${escape(err)}</p>`:''}</div>
     <div class="assist">
-     ${button('hint','看提示','flat')}${button('formula','看公式','flat')}${button('reveal','看本步解法','flat')}
+     ${button('hint','看提示','flat')}${button('formula',x.expanded?'收起公式':'查符号与公式','flat',`aria-expanded="${!!x.expanded}"`)}${button('reveal','看本步解法','flat')}
     </div>
     ${x.hint?`<p class="notice">${escape(s.hint)}</p>`:''}
-    ${x.tip?formulas():''}
+    ${x.expanded?`<div class="help-rules">${glossary()}${rules()}${button('resume-answer','收起并继续作答 ↑','small')}</div>`:''}
     <div class="buttons"><small>${x.hint||x.tip||x.attempts?'这一步可以反复试算':'答完再看这一步的推导'}</small><button type="submit" class="btn primary">检查答案</button></div>
  </form>`
 }
@@ -217,7 +275,7 @@ function paint(place){
   ${learn?review?reviewBlock():learnStep():practiceStep()}
   <div class="after">${learn&&!review?button('review','查看完整解法','flat'):`<a href="${href}">返回目录</a>`}
     ${next?`<a class="next-link" href="#${next.id}">下一题型 · ${escape(next.title)} →</a>`:'<a href="#all">所有题型 →</a>'}</div>
-  <p class="sub endnote">${learn?'点「自己练」可用本题数字逐步作答，也可换数重做。':'不看解法和提示、每一步一次答对才记为掌握。'}${persistent?'':'当前浏览器不允许保存进度。'}</p>
+  <p class="sub endnote">${learn?'点「自己练」可用本题数字逐步作答，也可换数重做。':'回看题干不影响成绩。不查公式、不看提示或解法，每步一次答对才记为掌握。'}${persistent?'':'当前浏览器不允许保存进度。'}</p>
   </article></div>`
  const current=$('.sidebar [aria-current]'),box=$('.sidebar')
  if(pos!==null)box.scrollTop=pos
@@ -284,6 +342,14 @@ main.addEventListener('click',event=>{
  }
  if(!topic)return
  const x=state.exercise
+ if(['lookup','question','earlier'].includes(act)){consult(act,Number(b.dataset.index));return}
+ if(act==='jump'){
+   const stage=$('#stage')
+   stage.tabIndex=-1
+   stage.focus({preventScroll:true})
+   stage.scrollIntoView({block:'start'})
+   return
+ }
  if(act==='sign'){
    const field=$('#number')
    const raw=field.value.normalize('NFKC').trim()
@@ -309,16 +375,25 @@ main.addEventListener('click',event=>{
    state.mode=act;review=false;customOpen=false;err=''
    paint('top');return
  }
+ if(act==='resume-answer'){
+   x.expanded=false
+   paint('step')
+   ;($('#number')||$('.option input:checked')||$('.option input'))?.focus({preventScroll:true})
+   return
+ }
  if(act==='hint'||act==='formula'){
-   if(act==='hint')x.hint=true;else x.tip=true
+   if(act==='hint')x.hint=true;else {x.tip=true;x.expanded=!x.expanded}
    x.started=true
-   paint('answer');$('#response .buttons').scrollIntoView({block:'nearest'});return
+   paint('answer')
+   if(act==='formula'&&x.expanded)$('#response .assist').scrollIntoView({block:'start'})
+   else if(act==='hint')$('#response > .notice')?.scrollIntoView({block:'nearest'})
+   return
  }
  if(act==='reveal'){commit('read');return}
  if(act==='retry'){resetExercise();err='';paint('prompt');return}
  if(act==='advance'){
    if(!x.log[x.i]||x.i>=problem.steps.length-1)return
-   x.i++;x.input='';x.attempts=0;x.hint=false;x.tip=false
+   x.i++;x.input='';x.attempts=0;x.hint=false;x.tip=false;x.expanded=false
  }else if(act==='review')review=!review
  else if(act==='next'||act==='prev'||act==='go'){
    const i=act==='go'?+b.dataset.index:state.at+(act==='next'?1:-1)
@@ -327,6 +402,7 @@ main.addEventListener('click',event=>{
  paint('step')
 })
 function route(){
+ if(reference.open)reference.close()
  const hash=location.hash.slice(1)
  if(hash==='content'){main.focus();return}
  const t=Object.hasOwn(topics,hash)?topics[hash]:null
@@ -346,6 +422,9 @@ function route(){
  }
 }
 $('.skip').onclick=e=>{e.preventDefault();main.focus()}
+main.addEventListener('toggle',e=>{
+ if(e.target.id==='primer'&&e.target.isConnected)glossaryOpen=e.target.open
+},true)
 window.addEventListener('hashchange',route)
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 route()

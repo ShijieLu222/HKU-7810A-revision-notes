@@ -119,7 +119,38 @@ select{display:block;background:#f9fbff;border:1px solid #dce3ed;border-radius:6
 .rail .here{background:#306bf5;color:#fff;font-weight:600}
 .ask{margin:6px 0 13px;color:#46566e}
 .ask.test{color:#222f47;font-size:1.06rem}
-.why{margin:10px 0 4px}
+.approach{color:#293f63;margin-top:10px;line-height:1.75}
+.approach strong,.rules>b,.prep summary{color:#284b89;font-weight:620;font-size:.93rem}
+.approach strong{margin-right:14px}
+.prep{position:relative;margin-top:14px;padding-top:9px;border-top:1px solid #dae5f8}
+.prep summary{padding-block:5px;min-height:34px;width:fit-content;max-width:calc(100% - 105px)}
+.prep summary small{margin-left:5px;font-weight:450}
+.prep>.btn{position:absolute;right:0;top:10px}
+.definitions{margin:8px 0 0;background:#fff;border:1px solid #dfe7f3;border-radius:9px;overflow:hidden}
+.definitions>div{display:grid;grid-template-columns:minmax(114px,24%) 1fr;font-size:.93rem;line-height:1.62}
+.definitions>div+div{border-top:1px solid #e6edf6}
+.definitions dt,.definitions dd{padding:9px 12px;margin:0;overflow-wrap:anywhere;min-width:0;white-space:pre-line}
+.definitions dt{font-weight:610;color:#2b528e;background:#f9fbff}
+.definitions dd{color:#334257}
+.help-rules{margin-top:10px;padding:4px 12px 14px;border-radius:8px;background:#f4f8ff}
+.help-rules button{margin:12px 0 0 auto}
+.quick{display:flex;align-items:center;gap:12px}
+.quick .consult{background:#f2f6fe;border-color:transparent;min-height:31px;font-size:.86rem;padding:4px 9px;color:#2658aa}
+.reasoning{display:grid;gap:9px;margin:14px 0 16px}
+.reasoning>div{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0 9px}
+.reasoning strong{font-size:.92rem;color:#285da5;font-weight:620}
+.reasoning>div+div strong{color:#147661}
+.reasoning p{white-space:pre-line;line-height:1.75}
+.btn.cite{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:var(--blue);min-height:0;text-decoration:underline dotted;text-underline-offset:4px;white-space:nowrap}
+.btn.cite:hover{color:#1347b8;background:#eff5ff}
+body:has(#reference[open]){overflow:hidden}
+#reference{width:min(680px,calc(100vw - 24px));max-width:none;border:none;max-height:85vh;max-height:85dvh;padding:0;border-radius:14px;color:inherit;box-shadow:0 12px 52px #0a204d30;overscroll-behavior:contain}
+#reference::backdrop{background:rgba(26,41,70,.38)}
+#reference form{position:sticky;top:0;z-index:1;background:white;padding:15px 21px;border-bottom:1px solid var(--line)}
+#reference form button{flex:none}
+#reference-body{padding:15px 21px 22px}
+#reference-body>p{white-space:pre-line}
+#reference-body .definitions{margin-top:0}
 .equation{font-size:1.05rem;padding:9px 13px;border-radius:5px;background:#eaf2ff;color:#174caa;font-weight:590;line-height:1.6;white-space:pre-line}
 .viz{margin:10px 0 14px;background:#f7f9fd;border-radius:9px;padding:18px}
 .viz small,.viz figcaption{color:#5d6e89;font-size:.87rem}
@@ -270,4 +301,21 @@ fieldset{border:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  .assist{gap:2px}
  .rail>*{min-width:22px;height:22px}
 }
-@media print{header,.tools,.switch,.after,.sidebar,.mobile-back,.buttons,.endnote,.btn,.assist,.toolbar,.meter{display:none!important}.layout{display:block}.step{border:0}.viz,.review section{break-inside:avoid}.lesson{padding-top:0}}
+@media(max-width:720px){
+ .definitions>div{grid-template-columns:1fr;gap:1px;padding:9px 11px}
+ .definitions dt,.definitions dd{padding:0;background:none}
+ .reasoning>div{grid-template-columns:1fr;gap:3px}
+ .reasoning{gap:13px}
+ .quick{gap:7px}
+ .quick .consult{font-size:.84rem;padding:4px 7px}
+ .help-rules{padding-inline:8px}
+ .rules>b{display:block;margin-bottom:4px}
+ #reference form{padding:11px 13px}
+ #reference h2{font-size:1.04rem}
+ #reference-body{padding:13px}
+}
+@media(max-width:385px){
+ .assist .btn{padding-inline:3px;font-size:.8rem}
+ .prep summary small{font-size:.8rem}
+}
+@media print{header,.tools,.switch,.after,.sidebar,.mobile-back,.buttons,.endnote,.btn:not(.cite),.assist,.toolbar,.meter{display:none!important}.layout{display:block}.step{border:0}.viz,.review section{break-inside:avoid}.lesson{padding-top:0}}

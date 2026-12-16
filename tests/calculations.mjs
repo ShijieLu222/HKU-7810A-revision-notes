@@ -148,7 +148,7 @@ const answers = {
 
 function text(value) {
   assert(typeof value==='string' && value.trim(), 'Missing text')
-  assert.doesNotMatch(value,/\b(?:undefined|NaN|Infinity)\b|\[object Object\]/)
+  assert.doesNotMatch(value,/\b(?:undefined|NaN|Infinity)\b|\[object Object\]|\x24\{/)
 }
 function cell(value) {
   if (!Number.isFinite(value)) text(value)
@@ -222,7 +222,7 @@ for (const raw of ['−1,234.5','-1234.50','－１２３４．５','-1.2345e3'])
 for (const raw of [null,undefined,'','1,23','Infinity','NaN','1e999']) assert.equal(gradeStep(numeric,raw),null)
 assert.equal(gradeStep({answer:1e-8},'0'),false)
 
-let cases=0, steps=0
+let cases=0, steps=0, terms=0
 for (const lesson of calcLessons) {
   const {id} = lesson
   for (const key of ['title','en','section','link','brief','trap']) text(lesson[key])
@@ -232,8 +232,11 @@ for (const lesson of calcLessons) {
   if (!anchors.has(lesson.link)) assert.equal(tutors.get(lesson.link),section,id+' missing diagram or anchor '+lesson.link)
   size(lesson.formulas,1,4)
   lesson.formulas.forEach(text)
+  // Keep superscripted exponents separate from bases so rᵉ checks both r and e.
+  const symbols=new Set((lesson.formulas.join(' ').match(/[A-Za-z]+|[ᵉᵈᵏ]/g)||[]).map(x=>x.normalize('NFKC')))
   const initial = buildProblem(lesson)
   assert.deepEqual(Array.from(initial.values),defaults[id],id)
+  terms+=initial.glossary.length
   const {fields} = initial
   size(fields,2,4)
   assert.equal(new Set(fields.map(f=>f.label)).size,fields.length)
@@ -252,6 +255,21 @@ for (const lesson of calcLessons) {
       const p = buildProblem(lesson,values)
       text(p.prompt)
       text(p.takeaway)
+      text(p.intro)
+      size(p.glossary,2,16)
+      const termsSeen=new Set()
+      for (const pair of p.glossary) {
+        size(pair,2,2)
+        const [label,meaning]=pair
+        text(label)
+        text(meaning)
+        assert(!termsSeen.has(label),'Duplicate definition '+label)
+        termsSeen.add(label)
+      }
+      const defined=new Set([...termsSeen].join(' ').match(/[A-Za-z]+/g)||[])
+      for(const symbol of symbols)assert(defined.has(symbol),'Missing glossary entry for '+symbol)
+      assert.equal(p.origins.length,p.steps.length,'One source explanation for each step')
+      assert.equal(new Set(p.origins).size,p.steps.length,'Give step-specific sources')
       if (p.code!==undefined) text(p.code)
       const signature = JSON.stringify([p.prompt,p.code])
       assert(!prompts.has(signature),'Changing parameters must change the problem statement')
@@ -267,6 +285,13 @@ for (const lesson of calcLessons) {
       size(p.steps,2,7)
       assert.equal(p.steps.length,expected.length)
       for (const s of p.steps) {
+        const origin=p.origins[step]
+        text(origin)
+        assert.notEqual(origin,s.math)
+        assert.notEqual(origin,s.why)
+        for(const [,n] of origin.matchAll(/第\s*(\d+)\s*步/g)) {
+          assert(+n>0&&+n<=step,'Only link to completed steps in '+origin)
+        }
         step++
         checkStep(s,expected[step-1])
       }
@@ -282,4 +307,4 @@ for (const lesson of calcLessons) {
     }
   }
 }
-console.log(`OK · ${calcLessons.length} calculation lessons / ${cases} parameter sets / ${steps} graded steps`)
+console.log(`OK · ${calcLessons.length} calculation lessons / ${terms} default definitions / ${cases} parameter sets / ${steps} graded steps with explanations`)
