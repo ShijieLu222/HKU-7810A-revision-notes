@@ -701,7 +701,7 @@ const training=(()=>{
  }
  const practiceShortcuts=()=>`<div class="ev-home">
   <button data-do="desk" type="button"><span>课堂重点 · 20 项闭卷练习</span><small>从拜占庭填表、读代码、讲实验开始</small></button>
-  <button data-do="lookup" type="button"><span>按原题号查解析</span><small>两卷共 119 题 · 逐项辨析与变式</small></button></div>`;
+  <button data-do="lookup" type="button"><span>按原题号查解析</span><small>两卷共 119 题 · 逐项辨析与变式</small></button><a href="calc.html" class="ev-calc"><span>计算题专项 · 26 类</span><small>学公式、看图解，换数字一步步算</small></a></div>`;
  let readId='1-1',deskIndex=0,backTo=null,backPos=0;
  function openReview(id){
   if(!table[id])return;

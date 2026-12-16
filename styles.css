@@ -1409,3 +1409,23 @@ details.tutor{--t-ink:#20385d;--t-border:#dae4f3;--t-paper:#f5f8fd;--t-blue:#245
  #practice .qt-additions .qt-pick {gap:6px;padding:11px 13px}
  #practice select{font-size:16px}
 }
+
+/* Dedicated calculation lessons */
+.calc-access{display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap;border-radius:6px;background:#eff5ff;color:#215bd5;font-weight:560;padding:0 10px;height:34px}
+.calc-access:hover,.calc-start:hover{background:#e4eeff}
+.calc-start{font-weight:560;color:#205bd3;background:#fff;border-color:#bfd2f9}
+.calc-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px;margin-top:5px;font-size:.93em}
+.calc-links b{font-weight:500;color:#63718b}
+.calc-links a{color:#215bd5;font-weight:550}
+.calc-links a:hover{text-decoration:underline}
+.ev-home .ev-calc{display:grid;align-content:center;gap:4px;padding:13px 17px;border-radius:10px;border:1px solid #cbdff9;background:#f4f8ff;line-height:1.55}
+.ev-home .ev-calc span{display:flex;color:#224f9f;font-size:1.02em;font-weight:630;align-items:center;justify-content:space-between}
+.ev-home .ev-calc span:after{content:'→';color:#336fda}
+.ev-home .ev-calc:hover{border-color:#91b6f8;background:#eaf3ff}
+@media(min-width:761px){.ev-home{grid-template-columns:repeat(3,minmax(0,1fr))}.ev-home button,.ev-home .ev-calc{padding:12px}}
+@media(max-width:760px){.ev-home .ev-calc{padding:10px 13px}.calc-access .ico{display:none}.calc-access{font-size:12px;padding:0 8px;height:31px}}
+@media(max-width:530px){.starter:has(.calc-start){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.starter:has(.calc-start) .qp-btn{font-size:clamp(11px,3vw,13px);padding-inline:4px}.calc-start svg{display:none}}
+@media(max-width:405px){.actions{gap:2px}.topbar{gap:5px;padding-inline:7px}.calc-access{padding:0 6px}}
+@media(max-width:365px){.brand span:not(.trail):not(.slash){font-size:11px}.actions{gap:1px}.topbar{gap:2px;padding-inline:5px}.calc-access{padding-inline:4px;font-size:11px}#openQuiz{padding-inline:5px;font-size:11px}#find,#aa,#figs{width:25px}}
+@media(max-width:340px){.starter:has(.calc-start) .qp-btn{font-size:11px}}
+@media print{.calc-links,.calc-access{display:none!important}}
